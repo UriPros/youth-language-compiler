@@ -1,0 +1,102 @@
+package scanner;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Lexical analyser of Youth Language.
+ *
+ * It reads the source code character by character and simulates the DFA to find each token.
+ * Two rules decide where a token ends:
+ *  - Longest match: it keeps reading while the DFA has a transition and remembers the last
+ *    final state it went through. When the DFA gets stuck, it returns the token of that last
+ *    final state and gives back the extra characters (for example "goofy-a" -> GREATER, and
+ *    "-a" is read again).
+ *  - Keyword priority: a keyword like "bro" also matches the ID pattern, but the DFA marks
+ *    that state as VAR, so the keyword wins.
+ * Spaces, tabs and new lines separate tokens. Comments ("lowkey ...") are skipped.
+ */
+public class Scanner {
+
+    private final String source;
+    private final DFA dfa = new DFA();
+    private int pos = 0;
+    private int line = 1;
+    private int column = 1;
+
+    public Scanner(String source) {
+        this.source = source;
+    }
+
+    /** Scans the whole input and returns all the tokens, ending with EOF. */
+    public List<Token> scanAll() {
+        List<Token> tokens = new ArrayList<>();
+        Token token;
+        do {
+            token = nextToken();
+            tokens.add(token);
+        } while (token.getType() != TokenType.EOF);
+        return tokens;
+    }
+
+    /** Returns the next token of the input (this is what the parser will call). */
+    public Token nextToken() {
+        while (true) {
+            skipWhitespace();
+            if (pos >= source.length()) {
+                return new Token(TokenType.EOF, "", line, column);
+            }
+
+            int startLine = line, startColumn = column;
+            int state = DFA.START;
+            int i = pos;
+            TokenType lastAccept = null;
+            int lastAcceptEnd = -1;
+
+            // run the DFA as far as it can go
+            while (i < source.length()) {
+                state = dfa.next(state, source.charAt(i));
+                if (state == DFA.DEAD) break;
+                i++;
+                char nextChar = i < source.length() ? source.charAt(i) : '\0';
+                TokenType accepted = dfa.acceptAt(state, nextChar);
+                if (accepted != null) {
+                    lastAccept = accepted;
+                    lastAcceptEnd = i;
+                }
+            }
+
+            if (lastAccept == null) {
+                // no token starts with this character
+                String bad = String.valueOf(source.charAt(pos));
+                moveTo(pos + 1);
+                return new Token(TokenType.ERROR, bad, startLine, startColumn);
+            }
+
+            String lexeme = source.substring(pos, lastAcceptEnd);
+            moveTo(lastAcceptEnd);   // everything after lastAcceptEnd is read again next time
+
+            if (lastAccept == TokenType.COMMENT) continue;
+            return new Token(lastAccept, lexeme, startLine, startColumn);
+        }
+    }
+
+    private void skipWhitespace() {
+        while (pos < source.length() && Character.isWhitespace(source.charAt(pos))) {
+            moveTo(pos + 1);
+        }
+    }
+
+    /** Moves the reading position forward, keeping track of the line and column. */
+    private void moveTo(int newPos) {
+        while (pos < newPos) {
+            if (source.charAt(pos) == '\n') {
+                line++;
+                column = 1;
+            } else {
+                column++;
+            }
+            pos++;
+        }
+    }
+}
