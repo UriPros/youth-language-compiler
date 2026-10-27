@@ -10,19 +10,34 @@ import java.nio.file.Path;
  */
 public class Main {
     public static void main(String[] args) throws IOException {
-        String file = args.length > 0 ? args[0] : "examples/example.yl";
+
+        String file = "examples/example.yl";
+        if (args.length > 0) {
+            file = args[0];
+        }        
         String source = Files.readString(Path.of(file));
 
         if (args.length > 1 && args[1].equals("--table")) {
             new DFA().printTable();
             System.out.println();
         }
-
+        
+        Scanner scanner = new Scanner(source);
         int errors = 0;
-        for (Token token : new Scanner(source).scanAll()) {
+
+        for (Token token : scanner.scanAll()) {
             System.out.println(token);
-            if (token.getType() == TokenType.ERROR) errors++;
+            if (token.getType() == TokenType.ERROR) {
+                errors++;
+            }
         }
-        System.out.println(errors == 0 ? "\nNo lexical errors." : "\nLexical errors: " + errors);
+
+        System.out.println();
+        if (errors == 0) {
+            System.out.println("No lexical errors.");
+        } 
+        else {
+            System.out.println("Lexical errors: " + errors);
+        }
     }
 }

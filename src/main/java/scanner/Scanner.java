@@ -20,6 +20,7 @@ public class Scanner {
 
     private final String source;
     private final DFA dfa = new DFA();
+
     private int pos = 0;
     private int line = 1;
     private int column = 1;
@@ -32,22 +33,28 @@ public class Scanner {
     public List<Token> scanAll() {
         List<Token> tokens = new ArrayList<>();
         Token token;
+
         do {
             token = nextToken();
             tokens.add(token);
         } while (token.getType() != TokenType.EOF);
+
         return tokens;
     }
 
     /** Returns the next token of the input (this is what the parser will call). */
     public Token nextToken() {
+
         while (true) {
             skipWhitespace();
+
             if (pos >= source.length()) {
                 return new Token(TokenType.EOF, "", line, column);
             }
 
-            int startLine = line, startColumn = column;
+            int startLine = line;
+            int startColumn = column;
+
             int state = DFA.START;
             int i = pos;
             TokenType lastAccept = null;
@@ -55,10 +62,21 @@ public class Scanner {
 
             // run the DFA as far as it can go
             while (i < source.length()) {
-                state = dfa.next(state, source.charAt(i));
-                if (state == DFA.DEAD) break;
+
+                char c = source.charAt(i);
+                state = dfa.next(state, c);
+                if (state == DFA.DEAD) { 
+                    break;
+                }
                 i++;
-                char nextChar = i < source.length() ? source.charAt(i) : '\0';
+                
+                char nextChar;
+                if (i < source.length()) {
+                    nextChar = source.charAt(i);
+                } else {
+                    nextChar = '\0';
+                }
+
                 TokenType accepted = dfa.acceptAt(state, nextChar);
                 if (accepted != null) {
                     lastAccept = accepted;
@@ -76,13 +94,22 @@ public class Scanner {
             String lexeme = source.substring(pos, lastAcceptEnd);
             moveTo(lastAcceptEnd);   // everything after lastAcceptEnd is read again next time
 
-            if (lastAccept == TokenType.COMMENT) continue;
+            if (lastAccept == TokenType.COMMENT) {
+                continue;
+            }
+            
             return new Token(lastAccept, lexeme, startLine, startColumn);
         }
     }
 
     private void skipWhitespace() {
-        while (pos < source.length() && Character.isWhitespace(source.charAt(pos))) {
+        while (pos < source.length()) {
+            
+            char c = source.charAt(pos);
+
+            if (!Character.isWhitespace(c)) {
+                break;
+            }
             moveTo(pos + 1);
         }
     }
