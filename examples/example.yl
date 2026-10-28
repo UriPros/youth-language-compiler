@@ -1,7 +1,7 @@
 lowkey example program: uses every token of the language
 cookin main-character
-  bro -a--
-  bro -b--
+  bro -a-
+  bro -b-
   bro -c--
   a fact 2
   b fact 3
