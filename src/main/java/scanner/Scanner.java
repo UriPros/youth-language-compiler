@@ -85,10 +85,23 @@ public class Scanner {
             }
 
             if (lastAccept == null) {
-                // no token starts with this character
-                String bad = String.valueOf(source.charAt(pos));
-                moveTo(pos + 1);
+                // no token starts with this character the whole word is one ERROR ("@abc")
+                int end = pos + 1;
+                while (end < source.length() && !Character.isWhitespace(source.charAt(end)) && source.charAt(end) != '-') {
+                    end++;
+                }
+
+                String bad = source.substring(pos, end);
+                moveTo(end);
+
                 return new Token(TokenType.ERROR, bad, startLine, startColumn);
+            }
+
+            if (lastAccept != TokenType.PARIN && lastAccept != TokenType.PAROUT && lastAccept != TokenType.COMMENT) {
+                Token bad = badInput(lastAcceptEnd, startLine, startColumn);
+                if (bad != null) {
+                    return bad;
+                }
             }
 
             String lexeme = source.substring(pos, lastAcceptEnd);
@@ -100,6 +113,34 @@ public class Scanner {
             
             return new Token(lastAccept, lexeme, startLine, startColumn);
         }
+    }
+
+    /**
+     * A word (ID, number or keyword) can only be followed by a space, a dash or the end of the input.
+     * Anything else glued to it ("12abc", "3.5", "ab@c", "cap#f") makes the whole word one ERROR token.
+     * Returns null if the token is fine.
+     */
+    private Token badInput(int end, int startLine, int startColumn) {
+
+        if (end >= source.length()) {
+            return null;
+        }
+
+        char next = source.charAt(end);
+        if (Character.isWhitespace(next) || next == '-') {
+            return null;
+        }
+
+        while (end < source.length()
+                && !Character.isWhitespace(source.charAt(end))
+                && source.charAt(end) != '-') {
+            end++;
+        }
+
+        String bad = source.substring(pos, end);
+        moveTo(end);
+
+        return new Token(TokenType.ERROR, bad, startLine, startColumn);
     }
 
     private void skipWhitespace() {

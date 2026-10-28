@@ -141,7 +141,17 @@ public class DFA {
             return explicit;
         }
 
-        if (state == commentStart || state == commentState) {
+        if (state == commentStart) {
+            if (isIdChar(c)) {
+                return idState;
+            }
+            if (c == '\n') {
+                return DEAD;
+            }
+            return commentState;
+        }
+
+        if (state == commentState) {
             if (c == '\n') {
                 return DEAD;
             }
@@ -157,7 +167,6 @@ public class DFA {
             }
             return DEAD;
         }
-
 
         if (state == numState) {
             if (isDigit(c)) {
