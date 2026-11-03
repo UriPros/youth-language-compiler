@@ -3,62 +3,104 @@ package parser;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.ArrayList;
 import scanner.Token;
 import scanner.TokenType;
 
 public class Parser {
 
-    public static class SyntaxError extends RuntimeException {
-        public SyntaxError(String message) {
-            super(message);
-        }
-    }
-
     private final ParsingTable table = new ParsingTable();
 
-    public void parsing(List<Token> tokens) {
+    private final List<String> errors = new ArrayList<>();
+    private boolean recover = false;
+
+    public ParserNode parsing(List<Token> tokens) {
 
         //parsers stack with terminals and non-terminals
-        Deque<Symbol> stack = new ArrayDeque<>();
+        Deque<ParserNode> stack = new ArrayDeque<>();
 
-        stack.push(new Terminal(TokenType.EOF));
-        stack.push(NonTerminal.PROGRAM);
+        ParserNode root = new ParserNode(NonTerminal.PROGRAM);
+
+        stack.push(new ParserNode(new Terminal(TokenType.EOF)));
+        stack.push(root);
 
         int position = 0;
 
         while (!stack.isEmpty()) {
 
-            Symbol top = stack.pop();
+            ParserNode top = stack.pop();
             Token current = tokens.get(position);
 
             //terminal case
-            if (top instanceof Terminal t) {
+            if (top.getSymbol() instanceof Terminal t) {
 
                 if (t.type() == current.getType()) {
+                    top.setToken(current);
                     position++;
+                    recover = false;
+                }
+
+                else if (t.type() == TokenType.EOF) {
+                    errorLine(current, "unexpected " + current.getLexeme() + " after end of program");
                 }
 
                 else {
-                    throw new SyntaxError("Syntax Error: Line " + current.getLine() + " column " + current.getColumn() +
-                            ", expected terminal " + t.type() + "but found " + current.getType());
+                    errorLine(current, "expected " + t.type() + " but found " + current.getLexeme());
                 }
             }
             //non-terminal case
-            else if (top instanceof NonTerminal nt) {
+            else if (top.getSymbol() instanceof NonTerminal nt) {
 
                 Production p = table.getFirst(nt, current.getType());
 
                 if  (p == null) {
-                    throw new SyntaxError("Syntax Error: Line " + current.getLine() + " column " + current.getColumn()
-                            + ", unexpected " + current.getType());
+                    errorLine(current, "unexpected " + current.getLexeme() + " while parsing " + nt);
+
+                    while (current.getType() != TokenType.EOF
+                            && table.getFirst(nt, current.getType()) == null
+                            && current.getType() != TokenType.CLAUIN
+                            && !table.getFollow(nt).contains(current.getType())) {
+
+                        position++;
+                        current = tokens.get(position);
+                    }
+
+                    p = table.getFirst(nt, current.getType());
                 }
 
-                List<Symbol> rightSide = p.getRight();
+                if (p != null) {
 
-                for (int i = rightSide.size() - 1; i >= 0; i--) {
-                    stack.push(rightSide.get(i));
+                    List<Symbol> rightSide = p.getRight();
+
+                    ParserNode[] children = new ParserNode[rightSide.size()];
+
+                    for (int  i = 0; i < rightSide.size(); i++) {
+                        children[i] = new ParserNode(rightSide.get(i));
+                        top.addChild(children[i]);
+                    }
+
+                    for (int i = children.length - 1; i >= 0; i--) {
+                        stack.push(children[i]);
+                    }
                 }
             }
         }
+
+        if (!errors.isEmpty()) {
+            return null;
+        }
+
+        return root;
+    }
+
+    public List<String>  getErrors() {
+        return errors;
+    }
+
+    private void errorLine(Token token, String message) {
+        if (!recover) {
+            errors.add("Line " + token.getLine() + ", column " + token.getColumn() + ": " + message);
+        }
+        recover = true;
     }
 }
