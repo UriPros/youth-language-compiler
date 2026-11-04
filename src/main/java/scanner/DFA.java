@@ -27,6 +27,7 @@ public class DFA {
 
     /** Keyword lexemes and their tokens (Table 1). Keywords of more than one word are joined with a dash, as in the Miro DFA. */
     private static final Map<String, TokenType> KEYWORDS = new LinkedHashMap<>();
+
     static {
         KEYWORDS.put("main-character", TokenType.MAIN);
         KEYWORDS.put("side-quest", TokenType.FUNC);
@@ -75,8 +76,11 @@ public class DFA {
         transitions.get(dash1).put('-', dash2);
 
         for (Map.Entry<String, TokenType> kw : KEYWORDS.entrySet()) {
-            addKeyword(kw.getKey(), kw.getValue());
+            String lexeme = kw.getKey();
+            TokenType type = kw.getValue();
+            addKeyword(lexeme, type);
         }
+        
         commentStart = follow("lowkey");
     }
 
@@ -92,40 +96,89 @@ public class DFA {
     /** Adds the path of one keyword, reusing the states it shares with keywords already added. */
     private void addKeyword(String lexeme, TokenType type) {
         int state = START;
+
         for (char c : lexeme.toCharArray()) {
             Integer next = transitions.get(state).get(c);
+
             if (next == null) {
-                boolean isWord = (state == START) ? isIdStart(c) : wordState.get(state) && isIdChar(c);
-                next = newState(names.get(state).equals("START") ? String.valueOf(c) : names.get(state) + c,
-                        null, isWord);
+                
+                boolean isWord;
+                if (state == START) {
+                    isWord = isIdStart(c);
+                } else {
+                    isWord = wordState.get(state) && isIdChar(c);
+                }
+                
+                String name;
+                if (names.get(state).equals("START")) {
+                    name = String.valueOf(c);
+                } else {
+                    name = names.get(state) + c;
+                }
+                
+                next = newState(name, null, isWord);
                 transitions.get(state).put(c, next);
             }
+
             state = next;
         }
+        
         accepts.set(state, type);
     }
 
     private int follow(String text) {
         int state = START;
-        for (char c : text.toCharArray()) state = transitions.get(state).get(c);
+        for (char c : text.toCharArray()) {
+            state = transitions.get(state).get(c);
+        }
         return state;
     }
 
     /** One step of the automaton: from 'state', reading 'c'. Returns DEAD if there is no transition. */
     public int next(int state, char c) {
         Integer explicit = transitions.get(state).get(c);
-        if (explicit != null) return explicit;
-
-        if (state == commentStart || state == commentState) {   // lowkey [^\n]*
-            return c == '\n' ? DEAD : commentState;
+        if (explicit != null) {
+            return explicit;
         }
+
+        if (state == commentStart) {
+            if (isIdChar(c)) {
+                return idState;
+            }
+            if (c == '\n') {
+                return DEAD;
+            }
+            return commentState;
+        }
+
+        if (state == commentState) {
+            if (c == '\n') {
+                return DEAD;
+            }
+            return commentState;
+        }
+
         if (state == START) {
-            if (isIdStart(c)) return idState;                   // a word that is not a keyword
-            if (isDigit(c)) return numState;
+            if (isIdStart(c)) {
+                return idState;
+            }
+            if (isDigit(c)) {
+                return numState;
+            }
             return DEAD;
         }
-        if (state == numState) return isDigit(c) ? numState : DEAD;
-        if (wordState.get(state) && isIdChar(c)) return idState; // keyword prefix that becomes an ID
+
+        if (state == numState) {
+            if (isDigit(c)) {
+                return numState;
+            }
+            return DEAD;
+        }
+
+        if (wordState.get(state) && isIdChar(c)) {
+            return idState;
+        }
+
         return DEAD;
     }
 
@@ -135,33 +188,77 @@ public class DFA {
      */
     public TokenType acceptAt(int state, char nextChar) {
         TokenType t = accepts.get(state);
-        if (t != null && isKeyword(t) && isIdChar(nextChar)) t = null;
-        if (t == null && wordState.get(state)) t = TokenType.ID;
+
+        if (t != null && isKeyword(t) && isIdChar(nextChar)) {
+            t = null;
+        }
+        
+        if (t == null && wordState.get(state)) {
+            t = TokenType.ID;
+        }
+
         return t;
     }
 
     private static boolean isKeyword(TokenType t) {
-        return t != TokenType.ID && t != TokenType.NUM && t != TokenType.COMMENT
-                && t != TokenType.PARIN && t != TokenType.PAROUT;
+        return t != TokenType.ID
+            && t != TokenType.NUM
+            && t != TokenType.COMMENT
+            && t != TokenType.PARIN
+            && t != TokenType.PAROUT;
     }
 
-    static boolean isIdStart(char c) { return Character.isLetter(c) || c == '_'; }
-    static boolean isIdChar(char c)  { return Character.isLetterOrDigit(c) || c == '_'; }
-    static boolean isDigit(char c)   { return c >= '0' && c <= '9'; }
+    static boolean isIdStart(char c) { 
+        return Character.isLetter(c) || c == '_';
+    }
+    
+    static boolean isIdChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '_';
+    }
+    
+    static boolean isDigit(char c) {
+        return c >= '0' && c <= '9';
+    }
 
-    public int size() { return transitions.size(); }
+    public int size() {
+        return transitions.size();
+    }
 
     /** Prints the transition table (useful for the report and for debugging). */
     public void printTable() {
+
         for (int s = 0; s < transitions.size(); s++) {
-            TokenType acc = accepts.get(s) != null ? accepts.get(s) : (wordState.get(s) ? TokenType.ID : null);
-            StringBuilder row = new StringBuilder(String.format("%3d %-16s %-8s", s,
-                    "\"" + names.get(s) + "\"", acc == null ? "-" : acc));
-            for (Map.Entry<Character, Integer> e : transitions.get(s).entrySet()) {
-                row.append(String.format("  '%s'->%d", e.getKey() == ' ' ? "space" : e.getKey(), e.getValue()));
+
+            TokenType acc = accepts.get(s);
+            if (acc == null && wordState.get(s)) {
+                acc = TokenType.ID;
             }
+
+            String name = "\"" + names.get(s) + "\"";
+            String accText;
+            if (acc == null) {
+                accText = "-";
+            } else {
+                accText = acc.toString();
+            }
+
+            StringBuilder row = new StringBuilder(String.format("%3d %-16s %-8s", s, name, accText));
+
+            
+            for (Map.Entry<Character, Integer> e : transitions.get(s).entrySet()) {
+                char c = e.getKey();
+                String symbol;
+                if (c == ' ') {
+                    symbol = "space";
+                } else {
+                    symbol = String.valueOf(c);
+                }
+                row.append(String.format("  '%s'->%d", symbol, e.getValue()));
+            }
+
             System.out.println(row);
         }
+
         System.out.println("(any state that has only read letters/digits/_ goes to ID on another letter/digit/_)");
     }
 }
