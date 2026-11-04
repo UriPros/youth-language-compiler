@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class Main {
     public static void main(String[] args) throws IOException {
-        String file = "examples/example.yl";
+        String file = "C:\\Users\\avila\\Downloads\\PL Project\\llpr-2627-ai-g3\\youth-scanner\\examples/test.yl";
 
         if (args.length > 0) {
             file = args[0];

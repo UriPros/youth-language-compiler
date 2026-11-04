@@ -95,10 +95,38 @@ public class SemanticAnalyzer {
     // NOIS FALTA AIXÒ
     private void declareVariables(ParserNode decls, Scope scope) {
         //TODO: pass 1, add the variables of a DECLS node to the scope
+
+        for (Token id : collectIds(decls)) {
+
+            if (!scope.declare(id)) {
+                Token first = scope.getDeclaration(id.getLexeme());
+                //error
+            }
+        }
     }
 
     private void registerFunction(ParserNode function) {
         //TODO: pass 1, create the scope of a function and add it to the table
+
+        List<Token> parameters = collectIds(function.getChildren().get(2));
+        List<String> names =  getNames(parameters);
+
+        Scope scope = new Scope("function " + names);
+
+        for (Token param : parameters) {
+            if (!scope.declare(param)) {
+                //error
+            }
+        }
+
+        declareVariables(function.getChildren().get(3), scope);
+
+        if(!table.addFunction(names, scope)) {
+            Token func_name = function.getChildren().get(1).getToken();
+            //error
+        }
+
+        functionScopes.put(function, scope);
     }
 
     private void checkStatements(ParserNode node, Scope scope) {
