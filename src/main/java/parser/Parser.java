@@ -12,7 +12,7 @@ public class Parser {
     private final ParsingTable table = new ParsingTable();
 
     private final List<String> errors = new ArrayList<>();
-    private boolean recover = false;
+    private int matchesSinceError = 3;
 
     public ParserNode parsing(List<Token> tokens) {
 
@@ -37,7 +37,7 @@ public class Parser {
                 if (t.type() == current.getType()) {
                     top.setToken(current);
                     position++;
-                    recover = false;
+                    matchesSinceError++;
                 }
 
                 else if (t.type() == TokenType.EOF) {
@@ -98,9 +98,9 @@ public class Parser {
     }
 
     private void errorLine(Token token, String message) {
-        if (!recover) {
+        if (matchesSinceError >= 3) {
             errors.add("Line " + token.getLine() + ", column " + token.getColumn() + ": " + message);
         }
-        recover = true;
+        matchesSinceError = 0;
     }
 }
