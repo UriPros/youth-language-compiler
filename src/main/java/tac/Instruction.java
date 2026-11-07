@@ -1,0 +1,30 @@
+package tac;
+
+/**
+ * One TAC instruction, stored: (n) OPERATION arg1, arg2.
+ * The result has no name, it is referenced by the position of the instruction, (n).
+ */
+public class Instruction {
+
+
+    private final int position;
+    private final String operation;
+    private String arg1;
+    private String arg2;
+
+    public Instruction(int position, String operation, String arg1, String arg2) {
+        this.position = position;
+        this.operation = operation;
+        this.arg1 = arg1;
+        this.arg2 = arg2;
+    }
+
+    public void setArg1(String arg1) {
+        this.arg1 = arg1;
+    }
+
+    public void setArg2(String arg2) {
+        this.arg2 = arg2;
+    }
+
+}
