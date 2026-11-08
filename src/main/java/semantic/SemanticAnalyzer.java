@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import error.SemanticException;
 import parser.NonTerminal;
 import parser.ParserNode;
 import parser.Terminal;
@@ -21,7 +22,7 @@ import scanner.TokenType;
 public class SemanticAnalyzer {
 
     private final SymbolTable table = new SymbolTable();
-    private final List<String> errors = new ArrayList<>();
+    private final List<SemanticException> errors = new ArrayList<>();
 
     //the scope that belongs to each function node of the tree
     private final Map<ParserNode, Scope> functionScopes = new HashMap<>();
@@ -92,53 +93,92 @@ public class SemanticAnalyzer {
         return names;
     }
 
-    // NOIS FALTA AIXÒ
+    /** Pass 1: adds the variables of a DECLS node to the scope. */
     private void declareVariables(ParserNode decls, Scope scope) {
-        //TODO: pass 1, add the variables of a DECLS node to the scope
 
         for (Token id : collectIds(decls)) {
 
             if (!scope.declare(id)) {
                 Token first = scope.getDeclaration(id.getLexeme());
-                //error
+                error(id, "variable " + id.getLexeme() + " is already declared in " + scope.getName()
+                        + " (line " + first.getLine() + ")");
             }
         }
     }
 
+    /** Pass 1: creates the scope of a function (parameters + its own variables) and adds it to the table. */
     private void registerFunction(ParserNode function) {
-        //TODO: pass 1, create the scope of a function and add it to the table
 
+        //FUNC -> clauin func PARAMS DECLS STMTS clauout
         List<Token> parameters = collectIds(function.getChildren().get(2));
-        List<String> names =  getNames(parameters);
+        List<String> names = getNames(parameters);
 
         Scope scope = new Scope("function " + names);
 
         for (Token param : parameters) {
             if (!scope.declare(param)) {
-                //error
+                error(param, "parameter " + param.getLexeme() + " is repeated in " + scope.getName());
             }
         }
 
         declareVariables(function.getChildren().get(3), scope);
 
-        if(!table.addFunction(names, scope)) {
-            Token func_name = function.getChildren().get(1).getToken();
-            //error
+        if (!table.addFunction(names, scope)) {
+            Token funcName = function.getChildren().get(1).getToken();
+            error(funcName, "there is already a function with the parameters " + names);
         }
 
         functionScopes.put(function, scope);
     }
 
+    /** Pass 2: goes through the statements and checks every variable used and every call. */
     private void checkStatements(ParserNode node, Scope scope) {
-        //TODO: pass 2, check the variables and calls of the statements
+
+        //a call: check its arguments and that the function exists
+        if (node.getSymbol() == NonTerminal.CALL) {
+            checkCall(node, scope);
+            return;
+        }
+
+        //an identifier: it must be declared in this scope
+        if (node.getSymbol() instanceof Terminal t && t.type() == TokenType.ID) {
+            checkDeclared(node.getToken(), scope);
+        }
+
+        for (ParserNode child : node.getChildren()) {
+            checkStatements(child, scope);
+        }
     }
 
+    /** CALL -> call parin IDS parout */
+    private void checkCall(ParserNode call, Scope scope) {
+
+        Token callToken = call.getChildren().get(0).getToken();
+        List<Token> arguments = collectIds(call);
+
+        for (Token argument : arguments) {
+            checkDeclared(argument, scope);
+        }
+
+        List<String> names = getNames(arguments);
+
+        if (table.getFunction(names) == null) {
+            error(callToken, "there is no function with the parameters " + names);
+        }
+    }
+
+    private void checkDeclared(Token id, Scope scope) {
+
+        if (!scope.isDeclared(id.getLexeme())) {
+            error(id, "variable " + id.getLexeme() + " is not declared in " + scope.getName());
+        }
+    }
 
     private void error(Token token, String message) {
-        errors.add("Line " + token.getLine() + ", column " + token.getColumn() + ": " + message);
+        errors.add(new SemanticException(token.getLine(), token.getColumn(), message));
     }
 
-    public List<String> getErrors() {
+    public List<SemanticException> getErrors() {
         return errors;
     }
 
