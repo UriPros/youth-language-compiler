@@ -6,13 +6,17 @@ import java.util.List;
 import java.util.ArrayList;
 import scanner.Token;
 import scanner.TokenType;
+import error.ErrorHandler;
 
 public class Parser {
 
     private final ParsingTable table = new ParsingTable();
-
-    private final List<String> errors = new ArrayList<>();
+    private final ErrorHandler errorHandler;
     private boolean recover = false;
+
+    public Parser(ErrorHandler errorHandler) {
+        this.errorHandler = errorHandler;
+    }
 
     public ParserNode parsing(List<Token> tokens) {
 
@@ -41,11 +45,17 @@ public class Parser {
                 }
 
                 else if (t.type() == TokenType.EOF) {
-                    errorLine(current, "unexpected " + current.getLexeme() + " after end of program");
+                    if (!recover) {
+                        errorHandler.extraAfter(current);
+                    }
+                    recover = true;
                 }
 
                 else {
-                    errorLine(current, "expected " + t.type() + " but found " + current.getLexeme());
+                    if (!recover) {
+                        errorHandler.expectedToken(current, t.type());
+                    }
+                    recover = true;
                 }
             }
             //non-terminal case
@@ -54,7 +64,11 @@ public class Parser {
                 Production p = table.getFirst(nt, current.getType());
 
                 if  (p == null) {
-                    errorLine(current, "unexpected " + current.getLexeme() + " while parsing " + nt);
+
+                    if (!recover) {
+                        errorHandler.unexpectedToken(current, nt.toString());
+                    }
+                    recover = true;
 
                     while (current.getType() != TokenType.EOF
                             && table.getFirst(nt, current.getType()) == null
@@ -85,21 +99,10 @@ public class Parser {
             }
         }
 
-        if (!errors.isEmpty()) {
+        if (errorHandler.hasErrors()) {
             return null;
         }
 
         return root;
-    }
-
-    public List<String>  getErrors() {
-        return errors;
-    }
-
-    private void errorLine(Token token, String message) {
-        if (!recover) {
-            errors.add("Line " + token.getLine() + ", column " + token.getColumn() + ": " + message);
-        }
-        recover = true;
     }
 }

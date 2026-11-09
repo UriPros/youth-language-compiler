@@ -2,6 +2,7 @@ package scanner;
 
 import java.util.ArrayList;
 import java.util.List;
+import error.ErrorHandler;
 
 /**
  * Lexical analyser of Youth Language.
@@ -19,14 +20,16 @@ import java.util.List;
 public class Scanner {
 
     private final String source;
+    private final ErrorHandler errorHandler;
     private final DFA dfa = new DFA();
 
     private int pos = 0;
     private int line = 1;
     private int column = 1;
 
-    public Scanner(String source) {
+    public Scanner(String source, ErrorHandler errorHandler) {
         this.source = source;
+        this.errorHandler = errorHandler;
     }
 
     /** Scans the whole input and returns all the tokens, ending with EOF. */
@@ -36,7 +39,13 @@ public class Scanner {
 
         do {
             token = nextToken();
-            tokens.add(token);
+
+            if (token.getType() == TokenType.ERROR) {
+                errorHandler.invalidCharacter(token);
+            }
+            else {
+                tokens.add(token);
+            }
         } while (token.getType() != TokenType.EOF);
 
         return tokens;

@@ -1,8 +1,8 @@
+import error.ErrorHandler;
 import parser.Parser;
 import parser.ParserNode;
 import scanner.Scanner;
 import scanner.Token;
-import scanner.TokenType;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,36 +23,22 @@ public class Main {
 
         String source = Files.readString(Path.of(file));
 
-        List<Token> tokens = new Scanner(source).scanAll();
+        ErrorHandler errorHandler = new ErrorHandler();
 
-        int errors = 0;
-        for (Token token : tokens) {
-            if (token.getType() == TokenType.ERROR) {
-                System.out.println("Lexical error: line " + token.getLine()
-                        + ", column " + token.getColumn()
-                        + ": unexpected character '" + token.getLexeme() + "'");
-                errors++;
-            }
-        }
-
-        if (errors > 0) {
-            return;
-        }
+        List<Token> tokens = new Scanner(source, errorHandler).scanAll();
 
         System.out.println("\nNo lexical errors.\n");
 
-        Parser parser = new Parser();
+        Parser parser = new Parser(errorHandler);
         ParserNode tree = parser.parsing(tokens);
 
-        if (parser.getErrors().isEmpty()) {
-            System.out.println("No syntax errors.\n");
-            tree.print(0);
+        if (errorHandler.hasErrors()) {
+            errorHandler.printErrors();
         }
 
         else {
-            for (String error : parser.getErrors()) {
-                System.out.println("Syntax error: " + error);
-            }
+            System.out.println("No errors.\n");
+            tree.print(0);
         }
     }
 }
