@@ -27,4 +27,19 @@ public class Instruction {
         this.arg2 = arg2;
     }
 
+    @Override
+    public String toString() {
+        String text = "(" + position + ") " + operation;
+
+        if (arg1 != null) {
+            text += " " + arg1;
+        }
+
+        if (arg2 != null) {
+            text += ", " + arg2;
+        }
+
+        return text;
+    }
+
 }

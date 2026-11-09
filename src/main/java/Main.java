@@ -3,6 +3,9 @@ import parser.Parser;
 import parser.ParserNode;
 import scanner.Scanner;
 import scanner.Token;
+import error.SemanticException;
+import semantic.SemanticAnalyzer;
+import tac.TACGenerator;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +18,8 @@ import java.util.List;
  */
 public class Main {
     public static void main(String[] args) throws IOException {
-        String file = "C:\\Users\\avila\\Downloads\\PL Project\\llpr-2627-ai-g3\\youth-scanner\\examples/test.yl";
+
+        String file = "examples/example.yl";
 
         if (args.length > 0) {
             file = args[0];
@@ -27,18 +31,37 @@ public class Main {
 
         List<Token> tokens = new Scanner(source, errorHandler).scanAll();
 
-        System.out.println("\nNo lexical errors.\n");
+        if (!errorHandler.hasErrors()) {
+            System.out.println("\nNo lexical errors.\n");
+        }
 
         Parser parser = new Parser(errorHandler);
         ParserNode tree = parser.parsing(tokens);
 
         if (errorHandler.hasErrors()) {
             errorHandler.printErrors();
+            return;
         }
 
-        else {
-            System.out.println("No errors.\n");
-            tree.print(0);
+
+        SemanticAnalyzer semantic = new SemanticAnalyzer();
+        semantic.analyze(tree);
+
+        if (!semantic.getErrors().isEmpty()) {
+            for (SemanticException error : semantic.getErrors()) {
+                System.out.println(error);
+            }
+            return;
         }
+
+        System.out.println("No errors.\n");
+
+        tree.print(0);
+
+        System.out.println("\nTAC:\n");
+        TACGenerator tac = new TACGenerator();
+        tac.generate(tree);
+        tac.printTAC();
+
     }
 }

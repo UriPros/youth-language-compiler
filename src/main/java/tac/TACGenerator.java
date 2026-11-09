@@ -1,5 +1,7 @@
 package tac;
 
+import parser.ParserNode;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,6 +13,10 @@ public class TACGenerator {
 
     //all the TAC instructions of the program
     private final List<Instruction> instructions = new ArrayList<>();
+
+    public void generate(ParserNode root) {
+        addInstruction("HALT", null, null);
+    }
 
     // Adds a new instruction at the end of the program and returns its position
     private int addInstruction(String operation, String arg1, String arg2) {
