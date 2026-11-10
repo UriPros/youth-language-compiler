@@ -5,58 +5,57 @@ import java.util.List;
 import scanner.TokenType;
 import scanner.Token;
 
+
+
+/**
+ * Takes the errors of every phase of the compiler.
+ * It only receives line, column and text, so it doesn't depend on any package.
+ */
 public class ErrorHandler {
 
     private final List<CompilerException> errors = new ArrayList<>();
 
     //lexical
-    public void invalidCharacter(Token token) {
-        addError(new LexicalException(token.getLine(), token.getColumn(), "unexpected character " + token.getLexeme()));
+    public void invalidCharacter(int line, int column, String text) {
+        addError(new LexicalException(line, column, "unexpected character " + text));
     }
 
     //syntax
-    public void expectedToken(Token found, TokenType expected) {
-        addError(new SyntaxException(found.getLine(), found.getColumn(), "expected " + expected + " but found " + describeType(found)));
+    public void expectedToken(int line, int column, String expected, String found) {
+        addError(new SyntaxException(line, column, "expected " + expected + " but found " + found));
     }
 
-    public void unexpectedToken(Token found, String nt) {
-        addError(new SyntaxException(found.getLine(), found.getColumn(), "unexpected " + describeType(found) + " while parsing " + nt));
+    public void unexpectedToken(int line, int column, String found, String nt) {
+        addError(new SyntaxException(line, column, "unexpected " + found + " while parsing " + nt));
     }
 
-    public void extraAfter(Token found) {
-        addError(new SyntaxException(found.getLine(), found.getColumn(), "unexpected " + describeType(found) + " after the end of program"));
+    public void extraAfter(int line, int column, String found) {
+        addError(new SyntaxException(line, column, "unexpected " + found + " after the end of program"));
     }
 
     //semantic
-    public void undeclaredVariable(Token id, String scope) {
-        addError(new SemanticException(id.getLine(), id.getColumn(),
-                "variable " + id.getLexeme() + " is not declared in " + scope));
+    public void undeclaredVariable(int line, int column, String name, String scope) {
+        addError(new SemanticException(line, column, "variable " + name + " is not declared in " + scope));
     }
 
-    public void duplicateVariable(Token id, String scope) {
-        addError(new SemanticException(id.getLine(), id.getColumn(),
-                "variable " + id.getLexeme() + " is already defined in " + scope));
+    public void duplicateVariable(int line, int column, String name, String scope, int firstLine) {
+        addError(new SemanticException(line, column, "variable " + name + " is already declared in " + scope));
     }
 
-    public void duplicateParameter(Token id, String function) {
-        addError(new SemanticException(id.getLine(), id.getColumn(),
-                "parameter " + id.getLexeme() + " is already defined in " + function));
+    public void duplicateParameter(int line, int column, String name, String function) {
+        addError(new SemanticException(line, column, "parameter " + name + " is already defined in " + function));
     }
 
-    public void duplicateFunction(Token func, List<String> parameters) {
-        addError(new SemanticException(func.getLine(), func.getColumn(),
-                "a function with parameters " + parameters + " already exists"));
+    public void duplicateFunction(int line, int column, List<String> parameters) {
+        addError(new SemanticException(line, column, "there is already a function with the parameters " + parameters));
+    }
+    public void unknownFunction(int line, int column, List<String> parameters) {
+        addError(new SemanticException(line, column, "there is no function with the parameters " + parameters));
     }
 
-    public void unknownFunction(Token call, List<String> parameters) {
-        addError(new SemanticException(call.getLine(), call.getColumn(),
-                "no function with parameters " + parameters + " exists"));
-    }
 
-    public void returnMain(Token ret) {
-        addError(new SemanticException(ret.getLine(), ret.getColumn(),
-                "go-home can only be used in side quests"));
-    }
+    //------------------------------------------
+
 
     private void addError(CompilerException e) {
         errors.add(e);
@@ -68,16 +67,6 @@ public class ErrorHandler {
 
     public boolean hasErrors() {
         return !errors.isEmpty();
-    }
-
-    private String describeType(Token token) {
-        if (token.getType() == TokenType.EOF) {
-            return "end of file";
-        }
-
-        else {
-            return token.getLexeme();
-        }
     }
 
     public void printErrors() {

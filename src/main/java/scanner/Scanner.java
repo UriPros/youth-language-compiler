@@ -41,7 +41,7 @@ public class Scanner {
             token = nextToken();
 
             if (token.getType() == TokenType.ERROR) {
-                errorHandler.invalidCharacter(token);
+                errorHandler.invalidCharacter(token.getLine(), token.getColumn(), token.getLexeme());
             }
             else {
                 tokens.add(token);

@@ -3,7 +3,6 @@ import parser.Parser;
 import parser.ParserNode;
 import scanner.Scanner;
 import scanner.Token;
-import error.SemanticException;
 import semantic.SemanticAnalyzer;
 import tac.TACGenerator;
 
@@ -29,38 +28,45 @@ public class Main {
 
         ErrorHandler errorHandler = new ErrorHandler();
 
-        List<Token> tokens = new Scanner(source, errorHandler).scanAll();
 
+        //Scanner
+        Scanner scanner = new Scanner(source, errorHandler);
+        List<Token> tokens = scanner.scanAll();
         if (!errorHandler.hasErrors()) {
             System.out.println("\nNo lexical errors.\n");
         }
+        else{
+            errorHandler.printErrors();
+        }
 
+        //Parser
         Parser parser = new Parser(errorHandler);
         ParserNode tree = parser.parsing(tokens);
+        if (!errorHandler.hasErrors()) {
+            System.out.println("No syntactic errors.\n");
+        }
+        else{
+            errorHandler.printErrors();
+            return;
+        }
 
-        if (errorHandler.hasErrors()) {
+        //Semantic analyzer
+        SemanticAnalyzer semantic = new SemanticAnalyzer(errorHandler);
+        semantic.analyze(tree);
+        if (!errorHandler.hasErrors()) {
+            System.out.println("No semantic errors.\n");
+        }
+        else{
             errorHandler.printErrors();
             return;
         }
 
 
-        SemanticAnalyzer semantic = new SemanticAnalyzer();
-        semantic.analyze(tree);
+        //tree.print(0);
 
-        if (!semantic.getErrors().isEmpty()) {
-            for (SemanticException error : semantic.getErrors()) {
-                System.out.println(error);
-            }
-            return;
-        }
-
-        System.out.println("No errors.\n");
-
-        tree.print(0);
-
-        System.out.println("\nTAC:\n");
+        System.out.println("\nTAC:");
         TACGenerator tac = new TACGenerator();
-        tac.generate(tree);
+        tac.generateTAC(tree);
         tac.printTAC();
 
     }

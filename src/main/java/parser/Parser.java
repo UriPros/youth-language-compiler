@@ -46,14 +46,14 @@ public class Parser {
 
                 else if (t.type() == TokenType.EOF) {
                     if (!recover) {
-                        errorHandler.extraAfter(current);
+                        errorHandler.extraAfter(current.getLine(), current.getColumn(), describe(current));
                     }
                     recover = true;
                 }
 
                 else {
                     if (!recover) {
-                        errorHandler.expectedToken(current, t.type());
+                        errorHandler.expectedToken(current.getLine(), current.getColumn(), t.type().toString(), describe(current));
                     }
                     recover = true;
                 }
@@ -66,7 +66,7 @@ public class Parser {
                 if  (p == null) {
 
                     if (!recover) {
-                        errorHandler.unexpectedToken(current, nt.toString());
+                        errorHandler.unexpectedToken(current.getLine(), current.getColumn(), describe(current), nt.toString());
                     }
                     recover = true;
 
@@ -105,4 +105,13 @@ public class Parser {
 
         return root;
     }
+
+    /** Text shown in the error messages, the lexeme, or "end of file" for EOF. */
+    private String describe(Token token) {
+        if (token.getType() == TokenType.EOF) {
+            return "end of file";
+        }
+        return token.getLexeme();
+    }
+
 }

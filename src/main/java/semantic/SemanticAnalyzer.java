@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import error.SemanticException;
+
+import error.ErrorHandler;
 import parser.NonTerminal;
 import parser.ParserNode;
 import parser.Terminal;
@@ -22,10 +23,15 @@ import scanner.TokenType;
 public class SemanticAnalyzer {
 
     private final SymbolTable table = new SymbolTable();
-    private final List<SemanticException> errors = new ArrayList<>();
+    private final ErrorHandler errorHandler;
+
 
     //the scope that belongs to each function node of the tree
     private final Map<ParserNode, Scope> functionScopes = new HashMap<>();
+
+    public SemanticAnalyzer(ErrorHandler errorHandler) {
+        this.errorHandler = errorHandler;
+    }
 
     public void analyze(ParserNode root) {
 
@@ -100,8 +106,7 @@ public class SemanticAnalyzer {
 
             if (!scope.declare(id)) {
                 Token first = scope.getDeclaration(id.getLexeme());
-                error(id, "variable " + id.getLexeme() + " is already declared in " + scope.getName()
-                        + " (line " + first.getLine() + ")");
+                errorHandler.duplicateVariable(id.getLine(), id.getColumn(), id.getLexeme(), scope.getName(), first.getLine());
             }
         }
     }
@@ -117,7 +122,7 @@ public class SemanticAnalyzer {
 
         for (Token param : parameters) {
             if (!scope.declare(param)) {
-                error(param, "parameter " + param.getLexeme() + " is repeated in " + scope.getName());
+                errorHandler.duplicateParameter(param.getLine(), param.getColumn(), param.getLexeme(), scope.getName());
             }
         }
 
@@ -125,7 +130,7 @@ public class SemanticAnalyzer {
 
         if (!table.addFunction(names, scope)) {
             Token funcName = function.getChildren().get(1).getToken();
-            error(funcName, "there is already a function with the parameters " + names);
+            errorHandler.duplicateFunction(funcName.getLine(), funcName.getColumn(), names);
         }
 
         functionScopes.put(function, scope);
@@ -163,26 +168,15 @@ public class SemanticAnalyzer {
         List<String> names = getNames(arguments);
 
         if (table.getFunction(names) == null) {
-            error(callToken, "there is no function with the parameters " + names);
+            errorHandler.unknownFunction(callToken.getLine(), callToken.getColumn(), names);
         }
     }
 
     private void checkDeclared(Token id, Scope scope) {
 
         if (!scope.isDeclared(id.getLexeme())) {
-            error(id, "variable " + id.getLexeme() + " is not declared in " + scope.getName());
+            errorHandler.undeclaredVariable(id.getLine(), id.getColumn(), id.getLexeme(), scope.getName());
         }
     }
 
-    private void error(Token token, String message) {
-        errors.add(new SemanticException(token.getLine(), token.getColumn(), message));
-    }
-
-    public List<SemanticException> getErrors() {
-        return errors;
-    }
-
-    public SymbolTable getTable() {
-        return table;
-    }
 }
