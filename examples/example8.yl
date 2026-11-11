@@ -1,0 +1,17 @@
+lowkey example8: search with an early exit, go-home in the main ends the program
+cookin main-character
+  bro -i--
+  bro -target--
+  bro -found--
+  i fact 0
+  target fact 7
+  found fact no-cap
+  - let-him-cook - i goofy-ahh 20 --
+      - vibe-check - i twin target --
+          found fact cap
+          go-home
+      --
+      i fact i L 1
+  --
+  found fact no-cap
+cooked

@@ -1,0 +1,20 @@
+lowkey example2: multiplication with repeated additions inside a function
+lowkey parameters are passed by reference, so the function leaves the result in res
+cookin main-character
+  bro -x--
+  bro -y--
+  bro -res--
+  x fact 6
+  y fact 7
+  ma-fam - -x-- -y-- -res-- --
+cooked
+
+cookin side-quest ma-gang - -x-- -y-- -res-- --
+  bro -count--
+  res fact 0
+  count fact 0
+  - let-him-cook - count goofy-ahh y --
+      res fact res L x
+      count fact count L 1
+  --
+cooked

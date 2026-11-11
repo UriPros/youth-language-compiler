@@ -1,0 +1,18 @@
+lowkey example3: fibonacci, the k-th number of the sequence
+cookin main-character
+  bro -k--
+  bro -prev--
+  bro -curr--
+  bro -next--
+  bro -step--
+  k fact 10
+  prev fact 0
+  curr fact 1
+  step fact 1
+  - let-him-cook - step goofy-ahh k --
+      next fact prev L curr
+      prev fact curr
+      curr fact next
+      step fact step L 1
+  --
+cooked

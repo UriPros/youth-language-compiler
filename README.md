@@ -1,33 +1,68 @@
-# Youth Language compiler: scanner
+# Youth Language compiler
 
-Lexical analyser of Youth Language, built as a direct simulation of the DFA designed in Miro (no regex library).
+Front-end compiler for Youth Language, written in Java 17. It reads a `.yl` program and goes
+through four phases. Each phase only runs if the previous one found no errors, and the final
+output is the program in Three-Address Code (triples).
+
+```
+source (.yl) → Scanner → Parser → Semantic analyzer → TAC generator → TAC
+                  └──────────┴──────────┴─────→ ErrorHandler
+```
 
 ## Structure
 
 ```
-src/main/java/scanner/
-  TokenType.java   all token types (Table 1 of the report) + ERROR and EOF
-  Token.java       type, lexeme, line and column of one token
-  DFA.java         the automaton as a transition table (118 states)
-  Scanner.java     reads the source character by character and runs the DFA
-  Main.java        runs the scanner on a file and prints the tokens
-src/test/java/scanner/
-  ScannerTest.java JUnit 5 unit tests
+src/main/java/
+  Main.java                runs the whole compiler on a file
+  error/                   ErrorHandler and the exceptions of each phase (lexical, syntax, semantic)
+  scanner/                 DFA (transition table, 118 states), Scanner, Token, TokenType
+  parser/                  LL(1) parser: Production (grammar), Grammar (FIRST, FOLLOW and table), ParsingTable, Parser, ParserNode (parse tree)
+  semantic/                SemanticAnalyzer, SymbolTable, Scope
+  tac/                     TACGenerator and Instruction
 examples/
-  example.yl       example program that uses every token
+  example.yl               program that uses every token of the language
+  example1.yl ... example8.yl   complete programs (loops, functions, recursion, ...)
 ```
+
+Dependencies only go downwards: `error` depends on nothing, `scanner` on `error`,
+`parser` on `scanner` and `error`, `semantic` on `parser`, `scanner` and `error`,
+and `tac` on `parser` and `scanner`.
 
 ## How to run
 
-In IntelliJ: open the folder as a Maven project (pom.xml), then run `Main` with the program arguments
-`examples/example.yl` (add `--table` to also print the DFA transition table).
-Run the tests with right click on `ScannerTest` > Run.
+In IntelliJ, open the folder as a Maven project (`pom.xml`) and run `Main`.
+By default it compiles `examples/example.yl`; another file can be passed as a program argument,
+for example `examples/example3.yl`.
 
-## Rules the scanner follows
+## Output
 
-- **Longest match:** it reads while the DFA has a transition and returns the last final state it went through.
-  The extra characters are read again (`goofy-a` gives GREATER, then `-a`).
-- **Keyword priority:** `bro` is VAR, not ID. A keyword glued to more letters is an ID (`brother`).
-- `-` is PARIN and `--` is PAROUT. Spaces, tabs and new lines separate tokens. `lowkey ...` comments are skipped.
-- A character that doesn't start any token gives an ERROR token, and the scanner keeps going.
-- `L` and `W` are letters, so `a L b` needs the spaces (`aLb` is one ID).
+If there are no errors, it prints the TAC, for example:
+
+```
+(0) DECL a, variable
+(1) MOV a, 2
+...
+(24) HALT
+(25) FUNC F1
+(26) FORMALREF a, 0
+...
+(32) ENDFUNC F1
+```
+
+The layout follows the TAC conventions of the course: declarations and main, `HALT`, and then
+every function. Functions have no name in Youth Language, so they are named F1, F2... in order
+of appearance. Parameters are passed by reference (`PARAMREF` and `FORMALREF`).
+
+If there are errors, it prints all the errors of the phase where it stopped, sorted by line:
+
+```
+Semantic error: Line 3, Column 8: variable a is already declared in main (line 2)
+```
+
+## Language rules worth knowing
+
+- Longest match in the scanner: `goofy-a` gives GREATER, then `-a`. A keyword glued to more letters is an ID (`brother`).
+- `-` opens and `--` closes. `L` and `W` are letters, so `a L b` needs the spaces.
+- Operators have no precedence: expressions are evaluated from left to right, so dashes are needed to group (`i goofy-ahh - n L 1 --`).
+- Functions are identified by their ordered list of parameters, so a call uses the same names as the parameters.
+- `go-home` ends the program when it is used in the main, and returns when it is used in a function.

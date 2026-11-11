@@ -1,0 +1,19 @@
+lowkey example5: classify a number, nested conditions with else
+cookin main-character
+  bro -num--
+  bro -kind--
+  num fact 42
+  - vibe-check - num twin 0 --
+      kind fact 0
+    or-nah
+      - vibe-check - num goofy 100 --
+          kind fact 3
+        or-nah
+          - vibe-check - num goofy 10 fr - num goofy-ahh 50 -- --
+              kind fact 2
+            or-nah
+              kind fact 1
+          --
+      --
+  --
+cooked

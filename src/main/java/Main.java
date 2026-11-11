@@ -12,12 +12,13 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Runs the scanner and parser on a Youth Language file.
- * Usage: java Main examples/example.yl [--table]
+ * Runs the whole compiler (scanner, parser, semantic analysis and TAC) on a Youth Language file.
+ * Usage: java Main examples/example.yl
  */
 public class Main {
     public static void main(String[] args) throws IOException {
 
+        //Put whatever file you want as an example
         String file = "examples/example.yl";
 
         if (args.length > 0) {
@@ -35,8 +36,9 @@ public class Main {
         if (!errorHandler.hasErrors()) {
             System.out.println("\nNo lexical errors.\n");
         }
-        else{
+        else {
             errorHandler.printErrors();
+            return;
         }
 
         //Parser
@@ -61,7 +63,7 @@ public class Main {
             return;
         }
 
-
+        // If want to see the tree, uncomment the next line
         //tree.print(0);
 
         System.out.println("\nTAC:");

@@ -1,0 +1,17 @@
+lowkey example7: recursion, a countdown that calls itself until n is 0
+cookin main-character
+  bro -n--
+  bro -steps--
+  n fact 5
+  steps fact 0
+  ma-fam - -n-- -steps-- --
+cooked
+
+cookin side-quest ma-gang - -n-- -steps-- --
+  - vibe-check - n twin 0 --
+      go-home
+  --
+  n fact n W 1
+  steps fact steps L 1
+  ma-fam - -n-- -steps-- --
+cooked

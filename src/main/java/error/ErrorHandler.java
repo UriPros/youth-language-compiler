@@ -2,8 +2,6 @@ package error;
 
 import java.util.ArrayList;
 import java.util.List;
-import scanner.TokenType;
-import scanner.Token;
 
 
 
@@ -39,11 +37,11 @@ public class ErrorHandler {
     }
 
     public void duplicateVariable(int line, int column, String name, String scope, int firstLine) {
-        addError(new SemanticException(line, column, "variable " + name + " is already declared in " + scope));
+        addError(new SemanticException(line, column, "variable " + name + " is already declared in " + scope + " (line " + firstLine + ")"));
     }
 
     public void duplicateParameter(int line, int column, String name, String function) {
-        addError(new SemanticException(line, column, "parameter " + name + " is already defined in " + function));
+        addError(new SemanticException(line, column, "parameter " + name + " is already declared in " + function));
     }
 
     public void duplicateFunction(int line, int column, List<String> parameters) {
@@ -70,6 +68,9 @@ public class ErrorHandler {
     }
 
     public void printErrors() {
+
+        errors.sort(java.util.Comparator.comparingInt(CompilerException::getLine).thenComparingInt(CompilerException::getColumn));
+
         for (CompilerException e : errors) {
             System.out.println(e.toString());
         }

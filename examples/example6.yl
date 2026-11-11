@@ -1,0 +1,29 @@
+lowkey example6: two functions that use each other, max of two numbers and swap
+cookin main-character
+  bro -a--
+  bro -b--
+  bro -big--
+  a fact 3
+  b fact 8
+  ma-fam - -a-- -b-- -big-- --
+  ma-fam - -a-- -b-- --
+cooked
+
+lowkey big gets the bigger of a and b
+cookin side-quest ma-gang - -a-- -b-- -big-- --
+  - vibe-check - a goofy b --
+      big fact a
+    or-nah
+      big fact b
+  --
+cooked
+
+lowkey swaps a and b, and then calls the max function again
+cookin side-quest ma-gang - -a-- -b-- --
+  bro -tmp--
+  bro -big--
+  tmp fact a
+  a fact b
+  b fact tmp
+  ma-fam - -a-- -b-- -big-- --
+cooked

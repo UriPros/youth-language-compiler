@@ -1,0 +1,14 @@
+lowkey example1: sum of the numbers from 1 to n with a loop
+lowkey there is no precedence, so n L 1 goes between dashes to be calculated first
+cookin main-character
+  bro -n--
+  bro -i--
+  bro -sum--
+  n fact 10
+  i fact 1
+  sum fact 0
+  - let-him-cook - i goofy-ahh - n L 1 -- --
+      sum fact sum L i
+      i fact i L 1
+  --
+cooked
