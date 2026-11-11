@@ -25,6 +25,11 @@ public class Main {
             file = args[0];
         }
 
+        if (!Files.exists(Path.of(file))) {
+            System.out.println("File not found: " + file);
+            return;
+        }
+
         String source = Files.readString(Path.of(file));
 
         ErrorHandler errorHandler = new ErrorHandler();

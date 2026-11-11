@@ -39,7 +39,7 @@ public class TACGenerator {
 
         //names first, because the main calls functions that are generated later
         for (int i = 0; i < functions.size(); i++) {
-            functionNames.put(parametersOf(functions.get(i)), "F" + (i + 1));
+            functionNames.put(parametersOf(functions.get(i)), "quest-" + (i + 1));
         }
 
         //MAIN -> clauin main DECLS STMTS clauout
