@@ -22,6 +22,8 @@ src/main/java/
 examples/
   example.yl               program that uses every token of the language
   example1.yl ... example8.yl   complete programs (loops, functions, recursion, ...)
+  fibonacci_recursive.yl   recursive fibonacci
+javadoc/                   generated documentation.
 ```
 
 Dependencies only go downwards: `error` depends on nothing, `scanner` on `error`,
@@ -31,7 +33,7 @@ and `tac` on `parser` and `scanner`.
 ## How to run
 
 In IntelliJ, open the folder as a Maven project (`pom.xml`) and run `Main`.
-By default it compiles `examples/example.yl`; another file can be passed as a program argument,
+By default it compiles `examples/fibonacci_recursive.yl`; another file can be passed as a program argument,
 for example `examples/example3.yl`.
 
 ## Output
@@ -43,14 +45,14 @@ If there are no errors, it prints the TAC, for example:
 (1) MOV a, 2
 ...
 (24) HALT
-(25) FUNC F1
+(25) FUNC quest1
 (26) FORMALREF a, 0
 ...
-(32) ENDFUNC F1
+(32) ENDFUNC quest1
 ```
 
 The layout follows the TAC conventions of the course: declarations and main, `HALT`, and then
-every function. Functions have no name in Youth Language, so they are named F1, F2... in order
+every function. Functions have no name in Youth Language, so they are named quest1, quest2... in order
 of appearance. Parameters are passed by reference (`PARAMREF` and `FORMALREF`).
 
 If there are errors, it prints all the errors of the phase where it stopped, sorted by line:

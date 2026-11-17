@@ -27,12 +27,13 @@ public class Scanner {
     private int line = 1;
     private int column = 1;
 
+    /** Creates a scanner for a source text that reports its errors to the given ErrorHandler. */
     public Scanner(String source, ErrorHandler errorHandler) {
         this.source = source;
         this.errorHandler = errorHandler;
     }
 
-    /** Scans the whole input and returns all the tokens, ending with EOF. */
+    /** Scans the whole input and returns all the valid tokens, ends with EOF and ERROR tokens are sent to the ErrorHandler. */
     public List<Token> scanAll() {
         List<Token> tokens = new ArrayList<>();
         Token token;
@@ -51,7 +52,7 @@ public class Scanner {
         return tokens;
     }
 
-    /** Returns the next token of the input (this is what the parser will call). */
+    /** Returns the next token of the input. */
     public Token nextToken() {
 
         while (true) {
@@ -124,11 +125,7 @@ public class Scanner {
         }
     }
 
-    /**
-     * A word (ID, number or keyword) can only be followed by a space, a dash or the end of the input.
-     * Anything else glued to it ("12abc", "3.5", "ab@c", "cap#f") makes the whole word one ERROR token.
-     * Returns null if the token is fine.
-     */
+    /** A word (ID, number or keyword) can only be followed by a space, a dash or the end of the input. Returns null if the token is fine.*/
     private Token badInput(int end, int startLine, int startColumn) {
 
         if (end >= source.length()) {
@@ -152,6 +149,7 @@ public class Scanner {
         return new Token(TokenType.ERROR, bad, startLine, startColumn);
     }
 
+    /** Skips spaces, tabs and new lines. */
     private void skipWhitespace() {
         while (pos < source.length()) {
             
@@ -164,7 +162,7 @@ public class Scanner {
         }
     }
 
-    /** Moves the reading position forward, keeping track of the line and column. */
+    /** Moves the reading position forward, keeping track of the line and column.*/
     private void moveTo(int newPos) {
         while (pos < newPos) {
             if (source.charAt(pos) == '\n') {

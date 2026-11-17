@@ -1,5 +1,6 @@
 package parser;
 
+/** The non-terminal symbols of the grammar. */
 public enum NonTerminal implements Symbol {
 
     PROGRAM,

@@ -1,0 +1,26 @@
+lowkey fibonacci_recursive: res gets the n-th fibonacci number, fib(n) = fib(n-1) + fib(n-2)
+lowkey parameters are passed by reference, so n is saved in a local variable before each call
+cookin main-character
+  bro -n--
+  bro -res--
+  n fact 10
+  res fact 0
+  ma-fam - -n-- -res-- --
+cooked
+
+cookin side-quest ma-gang - -n-- -res-- --
+  bro -saved--
+  bro -first--
+  - vibe-check - n goofy-ahh 2 --
+      res fact n
+      go-home
+  --
+  saved fact n
+  n fact saved W 1
+  ma-fam - -n-- -res-- --
+  first fact res
+  n fact saved W 2
+  ma-fam - -n-- -res-- --
+  res fact first L res
+  n fact saved
+cooked

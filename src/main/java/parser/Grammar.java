@@ -1,6 +1,5 @@
 package parser;
 
-//import java.util.TreeSet; això nomes descomentaro si es vol fer els prints, sino borrar
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +30,7 @@ public class Grammar {
     //cells with more than one production
     private final List<String> conflicts = new ArrayList<>();
 
+    /** Calculates FIRST, FOLLOW and the parsing table when the grammar is created. */
     public Grammar() {
 
         //every set starts empty
@@ -46,7 +46,7 @@ public class Grammar {
     }
 
     /**
-     * Calculates FIRST of a list of symbols and adds it to 'result'.
+     * Calculates FIRST of a list of symbols and adds it to 'result'. Returns true if all the symbols can be ε.
      */
     private boolean firstOf(List<Symbol> symbols, Set<TokenType> result) {
 
@@ -191,6 +191,7 @@ public class Grammar {
         return table;
     }
 
+    /** Returns the cells with more than one production, empty if the grammar is LL(1). */
     public List<String> getConflicts() {
         return conflicts;
     }
@@ -199,6 +200,7 @@ public class Grammar {
         return follow.get(nt);
     }
 
+    /** True if the table has no conflicts. */
     public boolean isLL1() {
         return conflicts.isEmpty();
     }

@@ -6,12 +6,12 @@ package tac;
  */
 public class Instruction {
 
-
     private final int position;
     private final String operation;
     private String arg1;
     private String arg2;
 
+    /** Creates an instruction. arg1 and arg2 can be null when the operation doesn't use them. */
     public Instruction(int position, String operation, String arg1, String arg2) {
         this.position = position;
         this.operation = operation;
@@ -19,10 +19,12 @@ public class Instruction {
         this.arg2 = arg2;
     }
 
+    /** Used for backpatching, to fill in the target of a jump once it is known. */
     public void setArg1(String arg1) {
         this.arg1 = arg1;
     }
 
+    /** Used for backpatching, to fill in the target of a jump once it is known. */
     public void setArg2(String arg2) {
         this.arg2 = arg2;
     }

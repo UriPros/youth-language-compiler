@@ -13,13 +13,15 @@ public class Scope {
     //name used in the error messages
     private final String name;
 
-    //variable name
+    //variable name -> token where it was declared
     private final Map<String, Token> variables = new LinkedHashMap<>();
 
+    /** Creates an empty scope with the name used in the error messages. */
     public Scope(String name) {
         this.name = name;
     }
 
+    /** Name used in the error messages, "main" or "function [a, b]". */
     public String getName() {
         return name;
     }
@@ -35,10 +37,12 @@ public class Scope {
         return true;
     }
 
+    /** True if the variable is declared in this scope. */
     public boolean isDeclared(String variable) {
         return variables.containsKey(variable);
     }
 
+    /** Token where the variable was declared, or null if it is not declared. */
     public Token getDeclaration(String variable) {
         return variables.get(variable);
     }

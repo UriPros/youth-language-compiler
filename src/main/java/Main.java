@@ -16,10 +16,12 @@ import java.util.List;
  * Usage: java Main examples/example.yl
  */
 public class Main {
+
+    /** Reads the file and runs every phase of the compiler. It stops at the first phase that finds errors. */
     public static void main(String[] args) throws IOException {
 
         //Put whatever file you want as an example
-        String file = "examples/example.yl";
+        String file = "examples/fibonacci_recursive.yl";
 
         if (args.length > 0) {
             file = args[0];
@@ -68,7 +70,7 @@ public class Main {
             return;
         }
 
-        // If want to see the tree, uncomment the next line
+        // uncomment the next line to print the parse tree
         //tree.print(0);
 
         System.out.println("\nTAC:");

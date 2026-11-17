@@ -5,6 +5,7 @@ import java.util.List;
 import scanner.Token;
 
 /**
+ * A node of the parse tree.
  * A non-terminal node has one child for each symbol of the production that was applied.
  * A terminal node is a leaf and keeps the token it matched.
  */
@@ -19,6 +20,7 @@ public class ParserNode {
     //only for terminals, it gets the token it matched
     private Token token;
 
+    /** Creates a node for a terminal or a non-terminal, without children. */
     public ParserNode(Symbol symbol) {
         this.symbol = symbol;
     }
@@ -31,6 +33,7 @@ public class ParserNode {
         return children;
     }
 
+    /** Token matched by a terminal node, or null for a non-terminal. */
     public Token getToken() {
         return token;
     }

@@ -8,19 +8,24 @@ import scanner.Token;
 import scanner.TokenType;
 import error.ErrorHandler;
 
+/** LL(1) table-driven parser. It builds the parse tree from the tokens using a stack and the parsing table, and recovers from errors in panic mode. */
 public class Parser {
 
     private final ParsingTable table = new ParsingTable();
     private final ErrorHandler errorHandler;
+
+    // true after an error, so only the first error is reported until a token matches again
     private boolean recover = false;
 
+    /** Creates a parser that reports its errors to the given ErrorHandler. */
     public Parser(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
 
+    /** Parses the list of tokens and returns the root of the parse tree, or null if there were syntax errors. */
     public ParserNode parsing(List<Token> tokens) {
 
-        //parsers stack with terminals and non-terminals
+        // stack of the parser, with terminals and non-terminals
         Deque<ParserNode> stack = new ArrayDeque<>();
 
         ParserNode root = new ParserNode(NonTerminal.PROGRAM);
@@ -70,6 +75,7 @@ public class Parser {
                     }
                     recover = true;
 
+                    // skip tokens until one that can start nt or can follow it
                     while (current.getType() != TokenType.EOF
                             && table.getFirst(nt, current.getType()) == null
                             && !table.getFollow(nt).contains(current.getType())) {

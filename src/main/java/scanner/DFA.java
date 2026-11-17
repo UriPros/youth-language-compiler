@@ -64,6 +64,7 @@ public class DFA {
     private final int commentState;
     private final int commentStart;  // the state reached after reading "lowkey"
 
+    /** Builds the whole transition table: START, ID, NUM, comment, dashes and one path for each keyword. */
     public DFA() {
         newState("START", null, false);
         idState = newState("ID", null, true);          // ID is accepted through wordState
@@ -126,6 +127,7 @@ public class DFA {
         accepts.set(state, type);
     }
 
+    /** Returns the state reached from START after reading 'text'. */
     private int follow(String text) {
         int state = START;
         for (char c : text.toCharArray()) {
@@ -200,6 +202,7 @@ public class DFA {
         return t;
     }
 
+    /** True for the token types that come from a keyword or operator, the ones that can't be glued to more letters. */
     private static boolean isKeyword(TokenType t) {
         return t != TokenType.ID
             && t != TokenType.NUM
@@ -208,14 +211,17 @@ public class DFA {
             && t != TokenType.PAROUT;
     }
 
+    /** A letter or _ can start an ID. */
     static boolean isIdStart(char c) { 
         return Character.isLetter(c) || c == '_';
     }
-    
+
+    /** A letter, a digit or _ can continue an ID. */
     static boolean isIdChar(char c) {
         return Character.isLetterOrDigit(c) || c == '_';
     }
-    
+
+    /** Only 0-9, used for NUM. */
     static boolean isDigit(char c) {
         return c >= '0' && c <= '9';
     }

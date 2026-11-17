@@ -18,12 +18,13 @@ public class TACGenerator {
     //all the TAC instructions of the program
     private final List<Instruction> instructions = new ArrayList<>();
 
-    //functions have no name, so each one gets a "name" (F1, F2, ...)
+    // functions have no name, so each one gets one (quest1, quest2...) found by its list of parameters
     private final Map<List<String>, String> functionNames = new HashMap<>();
 
     //go-home is HALT in the main and RET in a function
     private boolean inFunction = false;
 
+    /** Generates the TAC of the whole program from the root of the parse tree. */
     public void generateTAC(ParserNode root) {
 
         //PROGRAM -> MAIN FUNCS
@@ -39,7 +40,7 @@ public class TACGenerator {
 
         //names first, because the main calls functions that are generated later
         for (int i = 0; i < functions.size(); i++) {
-            functionNames.put(parametersOf(functions.get(i)), "quest-" + (i + 1));
+            functionNames.put(parametersOf(functions.get(i)), "quest" + (i + 1));
         }
 
         //MAIN -> clauin main DECLS STMTS clauout
@@ -64,15 +65,15 @@ public class TACGenerator {
         }
     }
 
-    // DECLS -> var parin id parout DECLS | ε
+    /** DECLS -> var parin id parout DECLS | ε */
     private void generateDeclarations(ParserNode decls) {
         while (!decls.getChildren().isEmpty()) {
-            addInstruction("DECL", decls.getChildren().get(2).getToken().getLexeme(), "variable");
+            addInstruction("DECL", decls.getChildren().get(2).getToken().getLexeme(), "int");
             decls = decls.getChildren().get(4);
         }
     }
 
-    // STMTS -> STMT STMTS | ε
+    /** STMTS -> STMT STMTS | ε */
     private void generateStatements(ParserNode stmts) {
         while (!stmts.getChildren().isEmpty()) {
             generateStatement(stmts.getChildren().get(0));
@@ -80,7 +81,7 @@ public class TACGenerator {
         }
     }
 
-    // STMT -> id eq EXPR | CALL | ret | parin CONTROL parout
+    /** STMT -> id eq EXPR | CALL | ret | parin CONTROL parout */
     private void generateStatement(ParserNode stmt) {
 
         ParserNode first = stmt.getChildren().get(0);
@@ -120,7 +121,7 @@ public class TACGenerator {
         }
     }
 
-    // IF -> if parin EXPR parout STMTS ELSE,  ELSE -> else STMTS | ε
+    /** IF -> if parin EXPR parout STMTS ELSE,  ELSE -> else STMTS | ε */
     private void generateIf(ParserNode ifNode) {
 
         //the target is filled in later (backpatching)
@@ -144,7 +145,7 @@ public class TACGenerator {
         }
     }
 
-    // LOOP -> loop parin EXPR parout STMTS
+    /** LOOP -> loop parin EXPR parout STMTS */
     private void generateLoop(ParserNode loop) {
 
         int start = instructions.size();
@@ -156,7 +157,7 @@ public class TACGenerator {
         instructions.get(jumpIfFalse).setArg2(resultOf(instructions.size()));
     }
 
-    // EXPR -> VALUE MORE, MORE -> OPERATOR VALUE MORE | ε
+    /** EXPR -> VALUE MORE, MORE -> OPERATOR VALUE MORE | ε */
     private String generateExpression(ParserNode expr) {
 
         String left = generateValue(expr.getChildren().get(0));
@@ -200,7 +201,7 @@ public class TACGenerator {
         return left;
     }
 
-    // VALUE -> id | num | t | f | parin EXPR parout
+    /** VALUE -> id | num | t | f | parin EXPR parout */
     private String generateValue(ParserNode value) {
 
         ParserNode first = value.getChildren().get(0);
@@ -224,12 +225,12 @@ public class TACGenerator {
     // helper functions
 
 
-    // FUNC -> clauin func PARAMS ...,  PARAMS -> params parin IDS parout
+    /** FUNC -> clauin func PARAMS ...,  PARAMS -> params parin IDS parout */
     private List<String> parametersOf(ParserNode function) {
         return namesOf(function.getChildren().get(2).getChildren().get(2));
     }
 
-    // IDS -> parin id parout IDS | ε
+    /** IDS -> parin id parout IDS | ε */
     private List<String> namesOf(ParserNode ids) {
         List<String> names = new ArrayList<>();
 
@@ -240,7 +241,7 @@ public class TACGenerator {
         return names;
     }
 
-    // terminal nodes keep their token, non-terminal nodes don't
+    /** terminal nodes keep their token, non-terminal nodes don't */
     private TokenType typeOf(ParserNode node)  {
         if (node.getToken() == null) {
             return null;
@@ -248,18 +249,19 @@ public class TACGenerator {
         return node.getToken().getType();
     }
 
-    // Adds a new instruction at the end of the program and returns its position
+    /** Adds a new instruction at the end of the program and returns its position */
     private int addInstruction(String operation, String arg1, String arg2) {
         int position = instructions.size();
         instructions.add(new Instruction(position, operation, arg1, arg2));
         return position;
     }
 
+    /** Text used to reference the result of an instruction, "(n)". */
     private String resultOf(int position) {
         return "(" + position + ")";
     }
 
-    // Prints the whole program
+    /** Prints the whole program */
     public void printTAC() {
         for (Instruction instruction : instructions) {
             System.out.println(instruction);

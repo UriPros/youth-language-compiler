@@ -3,6 +3,7 @@ package parser;
 import java.util.List;
 import scanner.TokenType;
 
+/** The 38 productions of the Youth Language grammar, numbered as in the report. Terminals are written with their token names (clauin is cookin). */
 public enum Production {
 
     //<PROGRAM>	::= <MAIN> <FUNCS>
@@ -29,7 +30,7 @@ public enum Production {
     //<FUNCS>	::= ε
     FUNCS_2(6, NonTerminal.FUNCS),
 
-    //<FUNC>	::= clauin func <PARAMS> <DECLS>  <STMTS> clauout
+    //<FUNC>	::= clauin func <PARAMS> <DECLS> <STMTS> clauout
     FUNC(7,  NonTerminal.FUNC,
             new Terminal(TokenType.CLAUIN), new Terminal(TokenType.FUNC),
             NonTerminal.PARAMS, NonTerminal.DECLS, NonTerminal.STMTS,
@@ -150,14 +151,17 @@ public enum Production {
         this.right = List.of(right);
     }
 
+    /** Left side of the production. */
     public NonTerminal getLeft() {
         return left;
     }
 
+    /** Right side of the production, empty for ε. */
     public List<Symbol> getRight() {
         return right;
     }
 
+    /** Number of the production. */
     public int getNumber() {
         return number;
     }

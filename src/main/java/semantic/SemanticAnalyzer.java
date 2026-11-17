@@ -29,10 +29,12 @@ public class SemanticAnalyzer {
     //the scope that belongs to each function node of the tree
     private final Map<ParserNode, Scope> functionScopes = new HashMap<>();
 
+    /** Creates an analyzer that reports its errors to the given ErrorHandler. */
     public SemanticAnalyzer(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
 
+    /** Runs the two passes on the parse tree. */
     public void analyze(ParserNode root) {
 
         //PROGRAM -> MAIN FUNCS
@@ -77,6 +79,7 @@ public class SemanticAnalyzer {
         return ids;
     }
 
+    /** Recursive part of collectIds, adds the ids under 'node' to the list. */
     private void collectIds(ParserNode node, List<Token> ids) {
 
         if (node.getSymbol() instanceof Terminal t && t.type() == TokenType.ID) {
@@ -88,6 +91,7 @@ public class SemanticAnalyzer {
         }
     }
 
+    /** Returns the names of a list of tokens. */
     private List<String> getNames(List<Token> ids) {
 
         List<String> names = new ArrayList<>();
@@ -172,6 +176,7 @@ public class SemanticAnalyzer {
         }
     }
 
+    /** Reports an error if the variable is not declared in the scope. */
     private void checkDeclared(Token id, Scope scope) {
 
         if (!scope.isDeclared(id.getLexeme())) {

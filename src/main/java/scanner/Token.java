@@ -7,6 +7,7 @@ public class Token {
     private final int line;
     private final int column;
 
+    /** Creates a token with its type, lexeme and position. */
     public Token(TokenType type, String lexeme, int line, int column) {
         this.type = type;
         this.lexeme = lexeme;

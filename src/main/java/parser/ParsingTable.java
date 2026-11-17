@@ -5,11 +5,13 @@ import java.util.Set;
 
 import scanner.TokenType;
 
+/** The LL(1) parsing table built by Grammar. It checks that the grammar has no conflicts. */
 public class ParsingTable {
 
     private final Map<NonTerminal, Map<TokenType, Production>> table;
     private final Grammar grammar = new Grammar();
 
+    /** Gets the table from Grammar, and stops the program if the grammar is not LL(1). */
     public ParsingTable() {
 
         if (!grammar.isLL1()) {
@@ -19,6 +21,7 @@ public class ParsingTable {
         table = grammar.getTable();
     }
 
+    /** Returns the production in the cell (nt, token), or null if the cell is empty. */
     public Production getFirst(NonTerminal nt, TokenType token) {
 
         Map<TokenType, Production> row = table.get(nt);
@@ -32,6 +35,7 @@ public class ParsingTable {
         }
     }
 
+    /** FOLLOW set of a non-terminal, used by the parser to recover from errors. */
     public Set<TokenType> getFollow(NonTerminal nt) {
         return grammar.getFollow(nt);
     }
