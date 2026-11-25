@@ -53,7 +53,7 @@ public class Scanner {
     }
 
     /** Returns the next token of the input. */
-    public Token nextToken() {
+    private Token nextToken() {
 
         while (true) {
             skipWhitespace();
