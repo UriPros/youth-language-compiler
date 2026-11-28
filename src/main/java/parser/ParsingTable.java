@@ -19,6 +19,13 @@ public class ParsingTable {
         }
 
         table = grammar.getTable();
+
+        for (Production p : Production.values()) {
+            if (!table.get(p.getLeft()).containsValue(p)) {
+                throw new IllegalStateException("Production " + p + " is not in the parsing table, check FIRST and FOLLOW");
+            }
+        }
+
     }
 
     /** Returns the production in the cell (nt, token), or null if the cell is empty. */

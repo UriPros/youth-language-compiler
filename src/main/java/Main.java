@@ -34,49 +34,55 @@ public class Main {
 
         String source = Files.readString(Path.of(file));
 
-        ErrorHandler errorHandler = new ErrorHandler();
+        try {
+            ErrorHandler errorHandler = new ErrorHandler();
 
 
-        //Scanner
-        Scanner scanner = new Scanner(source, errorHandler);
-        List<Token> tokens = scanner.scanAll();
-        if (!errorHandler.hasErrors()) {
-            System.out.println("\nNo lexical errors.\n");
-        }
-        else {
-            errorHandler.printErrors();
-            return;
-        }
+            //Scanner
+            Scanner scanner = new Scanner(source, errorHandler);
+            List<Token> tokens = scanner.scanAll();
+            if (!errorHandler.hasErrors()) {
+                System.out.println("\nNo lexical errors.\n");
+            }
+            else {
+                errorHandler.printErrors();
+                return;
+            }
 
-        //Parser
-        Parser parser = new Parser(errorHandler);
-        ParserNode tree = parser.parsing(tokens);
-        if (!errorHandler.hasErrors()) {
-            System.out.println("No syntactic errors.\n");
-        }
-        else{
-            errorHandler.printErrors();
-            return;
-        }
+            //Parser
+            Parser parser = new Parser(errorHandler);
+            ParserNode tree = parser.parsing(tokens);
+            if (!errorHandler.hasErrors()) {
+                System.out.println("No syntactic errors.\n");
+            }
+            else{
+                errorHandler.printErrors();
+                return;
+            }
 
-        //Semantic analyzer
-        SemanticAnalyzer semantic = new SemanticAnalyzer(errorHandler);
-        semantic.analyze(tree);
-        if (!errorHandler.hasErrors()) {
-            System.out.println("No semantic errors.\n");
-        }
-        else{
-            errorHandler.printErrors();
-            return;
-        }
+            //Semantic analyzer
+            SemanticAnalyzer semantic = new SemanticAnalyzer(errorHandler);
+            semantic.analyze(tree);
+            if (!errorHandler.hasErrors()) {
+                System.out.println("No semantic errors.\n");
+            }
+            else{
+                errorHandler.printErrors();
+                return;
+            }
 
-        // uncomment the next line to print the parse tree
-        //tree.print(0);
+            // uncomment the next line to print the parse tree
+            //tree.print(0);
 
-        System.out.println("\nTAC:");
-        TACGenerator tac = new TACGenerator();
-        tac.generateTAC(tree);
-        tac.printTAC();
+            System.out.println("\nTAC:");
+            TACGenerator tac = new TACGenerator();
+            tac.generateTAC(tree);
+            tac.printTAC();
+        }
+        catch (RuntimeException e) {
+            // it is a bug inside the compiler, not an error in the .yl file
+            System.out.println("Internal compiler error: " + e);
+        }
 
     }
 }
